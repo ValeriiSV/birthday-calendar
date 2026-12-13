@@ -1,0 +1,101 @@
+/* A restrained, layered presentation for each event; never hide content before entry. */
+.anniversary-stage {
+  min-width: 0;
+  position: relative;
+  perspective: 900px;
+}
+.anniversary-stage:focus-within { z-index: 2; }
+#birthdayList { gap: 14px; }
+.anniversary-card-3d, .month-person {
+  --event-light: 5, 147, 198;
+}
+[data-event-kind="anniversary"] { --event-light: 219, 57, 150; }
+[data-event-kind="nameDay"] { --event-light: 119, 111, 224; }
+[data-event-kind="important"] { --event-light: 28, 161, 171; }
+
+.anniversary-stage > .anniversary-card-3d {
+  overflow: visible;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(ellipse at var(--glint, 88%) 0%, rgba(var(--event-light), .33), transparent 66%),
+    linear-gradient(150deg, #fcffff21, #fcffff02 46%, rgba(var(--event-light), .10)),
+    var(--card-strong);
+  border-color: var(--line);
+  box-shadow: inset 0 1px 0 #fcffff4d, inset 0 -2px 0 rgba(var(--event-light), .21), 0 10px 24px var(--glass-shadow);
+}
+.anniversary-card-3d::before {
+  opacity: 1;
+  background: linear-gradient(155deg, #fcffff2b, transparent 28%, transparent 76%, rgba(var(--event-light), .16));
+}
+.anniversary-card-3d > .mini-avatar, .anniversary-card-3d .avatar {
+  background:
+    linear-gradient(140deg, #fcffff23, transparent 64%),
+    linear-gradient(145deg, rgba(var(--event-light), 1), #155071);
+  box-shadow: inset 0 1px 1px #fcffff80, 0 4px 14px #07172925;
+  border: 1px solid #fcffff65;
+}
+.anniversary-card-3d > .when > b {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--event-light), .25);
+  background: rgba(var(--event-light), .17);
+}
+.birthday-row.anniversary-card-3d.today {
+  outline-color: rgba(var(--event-light), .62);
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(var(--event-light), .46), transparent 70%), var(--card-strong);
+}
+.anniversary-card-3d .person h3, .anniversary-card-3d .spotlight-copy h2 { overflow-wrap: anywhere; }
+.month-stage > .month-card { height: 100%; }
+.month-person {
+  padding-inline: 7px;
+  background: linear-gradient(90deg, rgba(var(--event-light), .12), transparent 69%);
+}
+.month-person b { flex: 0 0 24px; }
+@media (max-width: 760px) {
+  .anniversary-card-3d > .when > b { margin-inline-start: 0; flex: 0 1 auto; }
+  .anniversary-card-3d .row-actions button { min-width: 40px; min-height: 42px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anniversary-stage.is-arriving > .anniversary-card-3d {
+    animation: anniversary-unfold 480ms cubic-bezier(.18,.76,.26,1) both;
+    animation-delay: var(--arrival-delay, 0ms);
+    transform-origin: center 70%;
+  }
+  .anniversary-stage.is-arriving .month-person {
+    animation: anniversary-day-rise 380ms cubic-bezier(.22,.7,.28,1) both;
+  }
+  .anniversary-stage.is-arriving .month-person:nth-of-type(2) { animation-delay: 35ms; }
+  .anniversary-stage.is-arriving .month-person:nth-of-type(n+3) { animation-delay: 70ms; }
+  @keyframes anniversary-unfold {
+    from { transform: translate3d(0, 15px, -42px) rotateX(21deg) rotateY(-6deg); opacity: .68; }
+    65% { transform: translate3d(0, -2px, 3px) rotateX(-2deg) rotateY(1deg); opacity: 1; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes anniversary-day-rise {
+    from { transform: perspective(440px) translateY(7px) rotateX(12deg); opacity: .7; }
+    to { transform: none; opacity: 1; }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .anniversary-stage > .anniversary-card-3d {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 170ms ease-out, border-color 180ms ease-out;
+  }
+  .anniversary-stage.is-tilting > .anniversary-card-3d { border-color: rgba(var(--event-light), .65); }
+  .anniversary-stage.is-tilting .mini-avatar,
+  .anniversary-stage.is-tilting .spotlight-main { transform: translateZ(13px); }
+  /* Disable the legacy row lift so it does not override the 3D transform. */
+  .anniversary-stage > .birthday-row:hover { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anniversary-stage > .anniversary-card-3d,
+  .anniversary-stage .month-person { animation: none !important; transition: none !important; transform: none !important; }
+}
+
+@media (hover: none) { .anniversary-stage > .birthday-row:hover { transform: none; } }
