@@ -104,3 +104,6 @@ Object.assign(window.I18N.ru, {
 
 Object.assign(I18N.ro,{closeDialog:"Închide",calendarNavigation:"Secțiuni calendar",eventDate:"Data evenimentului"});
 Object.assign(I18N.ru,{closeDialog:"Закрыть",calendarNavigation:"Разделы календаря",eventDate:"Дата события"});
+
+Object.assign(I18N.ro,{aiNetworkError:"Nu s-a putut stabili conexiunea. Verifică internetul și încearcă din nou.",aiServiceError:"Serviciul AI nu răspunde momentan. Încearcă din nou puțin mai târziu.",aiPhotoReady:"Imaginea e gata. Apasă Salvează ca să o păstrezi.",aiGreetingReady:"Felicitarea a fost actualizată."});
+Object.assign(I18N.ru,{aiNetworkError:"Не удалось подключиться. Проверьте интернет и повторите попытку.",aiServiceError:"Сервис ИИ временно не отвечает. Попробуйте немного позже.",aiPhotoReady:"Изображение готово. Нажмите «Сохранить», чтобы его оставить.",aiGreetingReady:"Поздравление обновлено."});

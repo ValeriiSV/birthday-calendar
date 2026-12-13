@@ -14,9 +14,8 @@ function zodiac(date) {
 }
 
 export async function onRequestPost(context) {
-  let user;
   try {
-    user = await verifyFirebaseRequest(context.request);
+    await verifyFirebaseRequest(context.request);
   } catch {
     return jsonError("UNAUTHORIZED", 401);
   }
@@ -60,7 +59,7 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const response = await context.env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8", {
+    const response = await context.env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
         { role: "system", content: "You are a concise celebration planner. Keep suggestions safe, inclusive, affordable and culturally neutral." },
         { role: "user", content: instructions }
@@ -70,7 +69,7 @@ export async function onRequestPost(context) {
     });
     const result = clean(response?.response, 9000);
     if (!result) return jsonError("EMPTY_AI_RESPONSE", 502);
-    console.log(JSON.stringify({ message: "assistant_complete", task, uid: user.sub }));
+    console.log(JSON.stringify({ message: "assistant_complete", task }));
     return Response.json({ result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error(JSON.stringify({ message: "assistant_failed", task, error: error instanceof Error ? error.message : String(error) }));

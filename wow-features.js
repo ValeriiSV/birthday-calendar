@@ -81,7 +81,6 @@ $("#enableNotifications").onclick = enableNotifications;
 $("#openPartyAI").onclick = () => $("#partyDialog").showModal();
 $("#partyForm").onsubmit = async event => {
   event.preventDefault();
-  if (!requireUser()) return;
   const button = event.submitter || event.currentTarget.querySelector('[type="submit"]');
   button.disabled = true;
   const result = $("#partyResult");
@@ -91,22 +90,49 @@ $("#partyForm").onsubmit = async event => {
     const response = await window.BirthdayAI.request("/api/assistant", { task: "party", lang: lang(), occasion: $("#partyOccasion").value, guests: $("#partyGuests").value, budget: $("#partyBudget").value, mood: $("#partyMood").value, currency: state().profile?.currency || "MDL" });
     result.textContent = response.result;
   } catch (error) {
-    if (error.message !== "AUTH_REQUIRED") result.textContent = window.BirthdayAI.errorText(error);
+    result.textContent = window.BirthdayAI.errorText(error);
   } finally { button.disabled = false; }
 };
 
-$("#generateGreetingAI").onclick = async () => {
+const messageDialog = $("#messageDialog");
+const messageStatus = $("#messageAIStatus");
+let messageRun;
+messageDialog.addEventListener("close", () => {
+  if (messageDialog.open) return;
+  messageRun?.abort();
+  window.BirthdayAI.setStatus(messageStatus);
+});
+
+async function runMessageAI(button, action) {
   const person = window.BirthdayApp.getItem($("#messageFor").dataset.personId);
-  if (!person || !requireUser()) return;
-  const button = $("#generateGreetingAI");
+  if (!person || messageRun) return;
+  const request = new AbortController();
+  messageRun = request;
   button.disabled = true;
+  window.BirthdayAI.setStatus(messageStatus, t("aiThinking"));
   try {
-    const response = await window.BirthdayAI.request("/api/assistant", { task: "greeting", ...person, tone: $(".tone-row .active")?.dataset.tone, lang: lang() });
-    $("#greetingText").value = response.result;
+    const isCurrent = () => !request.signal.aborted && messageDialog.open && $("#messageFor").dataset.personId === person.id;
+    await action(person, request.signal, isCurrent);
   } catch (error) {
-    if (error.message !== "AUTH_REQUIRED") notify(window.BirthdayAI.errorText(error));
-  } finally { button.disabled = false; }
-};
+    if (!request.signal.aborted && messageDialog.open) {
+      window.BirthdayAI.setStatus(messageStatus, window.BirthdayAI.errorText(error), true);
+    }
+  } finally {
+    if (messageRun === request) messageRun = null;
+    button.disabled = false;
+  }
+}
+
+$("#generateGreetingAI").onclick = event => runMessageAI(event.currentTarget, async (person, signal, isCurrent) => {
+  const { name, eventType, relation, date, interests, personality, style, note } = person;
+  const response = await window.BirthdayAI.request("/api/assistant", {
+    task: "greeting", name, eventType, relation, date, interests, personality, style, note,
+    tone: $(".tone-row .active")?.dataset.tone, lang: lang()
+  }, { signal });
+  if (!isCurrent()) return;
+  $("#greetingText").value = response.result;
+  window.BirthdayAI.setStatus(messageStatus, t("aiGreetingReady"));
+});
 
 function wrapText(context, text, x, y, maxWidth, lineHeight, maxLines = 5) {
   const words = text.split(/\s+/); let line = "", lines = [];
@@ -124,23 +150,18 @@ async function dataUrlToFile(dataUrl, name) {
   return new File([blob], name, { type: "image/png" });
 }
 
-$("#generateCardAI").onclick = async () => {
-  const person = window.BirthdayApp.getItem($("#messageFor").dataset.personId);
-  if (!person || !requireUser()) return;
-  const button = $("#generateCardAI"); button.disabled = true;
-  try {
+$("#generateCardAI").onclick = event => runMessageAI(event.currentTarget, async (person, signal, isCurrent) => {
     const description = `${person.style || ""} ${person.personality || ""}`.trim() || "elegant, joyful, warm celebration";
-    const image = await window.BirthdayAI.request("/api/generate-image", { mode: "card", name: person.name, interests: person.interests, description, lang: lang() });
+    const image = await window.BirthdayAI.request("/api/generate-image", { mode: "card", interests: person.interests, description, lang: lang() }, { signal });
     const canvas = $("#greetingCard"), context = canvas.getContext("2d"), background = new Image();
     await new Promise((resolve, reject) => { background.onload = resolve; background.onerror = reject; background.src = image.dataURI; });
+    if (!isCurrent()) return;
     context.drawImage(background, 0, 0, canvas.width, canvas.height);
     const gradient = context.createLinearGradient(0, 650, 0, 1350); gradient.addColorStop(0, "#12082410"); gradient.addColorStop(1, "#120824df"); context.fillStyle = gradient; context.fillRect(0, 0, canvas.width, canvas.height);
     context.textAlign = "center"; context.fillStyle = "white"; context.shadowColor = "#0008"; context.shadowBlur = 18; context.font = "800 78px system-ui"; context.fillText(person.name, 540, 940);
     context.font = "500 38px system-ui"; wrapText(context, $("#greetingText").value, 540, 1020, 820, 52, 5);
-    $("#cardFor").textContent = person.name; $("#cardDialog").showModal();
-  } catch (error) { if (error.message !== "AUTH_REQUIRED") notify(window.BirthdayAI.errorText(error)); }
-  finally { button.disabled = false; }
-};
+    $("#cardFor").textContent = person.name; window.BirthdayAI.setStatus(messageStatus); $("#cardDialog").showModal();
+});
 
 $("#downloadCard").onclick = () => { const link = document.createElement("a"); link.href = $("#greetingCard").toDataURL("image/png"); link.download = "card-aniversar.png"; link.click(); };
 $("#shareCard").onclick = async () => {
