@@ -101,3 +101,6 @@ Object.assign(window.I18N.ru, {
   weatherOutfitCold: "Тёплое пальто, шарф и перчатки —", weatherOutfitSnow: "Зимняя экипировка, непромокаемая обувь —", weatherOutfitRain: "Зонт и непромокаемая куртка —",
   weatherVenueIndoor: "праздник лучше провести в помещении.", weatherVenueOutdoor: "отлично подойдёт и для праздника на улице."
 });
+
+Object.assign(I18N.ro,{closeDialog:"Închide",eventDate:"Data evenimentului"});
+Object.assign(I18N.ru,{closeDialog:"Закрыть",eventDate:"Дата события"});

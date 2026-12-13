@@ -311,3 +311,147 @@ body,
   .view-tabs button span { display: none; }
   .form-actions { grid-template-columns: 1fr; }
 }
+
+/* Champagne glass. Keep navigation outside the scrolling content. */
+:root {
+  --champagne: #ffdfb4;
+  --ivory: #fff4e5;
+  --brass-high: #f8d498;
+  --brass-low: #d88e54;
+}
+.app-shell {
+  background: radial-gradient(ellipse at 85% 0%, #b4773427, transparent 42%),
+    linear-gradient(155deg, #26211dee, #171512f5 64%);
+  border-color: #ffe0ae26;
+}
+.hero-title { padding-block: clamp(28px, 6vw, 58px) 23px; }
+.hero-title h1 { color: var(--ivory); }
+.hero-title .gradient-text { background-image: linear-gradient(105deg, #fff0ca, #df9c66); }
+.hero-title .eyebrow { letter-spacing: .19em; color: var(--champagne); }
+.view-tabs, .stat-card, .birthday-row, .calendar-sync, .spotlight {
+  border-color: #f7ce9a28;
+  border-radius: 19px;
+}
+.view-tabs { background: #1c1916ce; padding: 5px; }
+.view-tabs button { min-height: 44px; border-radius: 14px; }
+.view-tabs button.active { background: linear-gradient(145deg, #fee1b329, #e7a86c16); color: var(--champagne); }
+.spotlight {
+  background: radial-gradient(ellipse at 100% 0%, #e3a36046, transparent 67%),
+    linear-gradient(137deg, #44342a, #221c18 76%);
+}
+.birthday-row, .stat-card {
+  background: linear-gradient(145deg, #fff1da0d, #fff2df03), #25201c;
+}
+.add-button, .dialog-footer .save-button {
+  color: #24160b;
+  background: linear-gradient(140deg, var(--brass-high), var(--brass-low));
+  box-shadow: inset 0 1px 0 #fff8, 0 6px 18px #d5874333;
+}
+.app-dialog[open], [data-theme="light"] .app-dialog[open] {
+  --top-inset: max(12px, env(safe-area-inset-top, 0px));
+  --bottom-inset: max(12px, env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset: calc(var(--top-inset) + var(--dialog-viewport-top, 0px))
+    max(8px, env(safe-area-inset-right, 0px)) var(--bottom-inset)
+    max(8px, env(safe-area-inset-left, 0px));
+  width: min(680px, calc(100% - max(8px, env(safe-area-inset-left, 0px)) - max(8px, env(safe-area-inset-right, 0px))));
+  max-height: calc(100vh - var(--top-inset) - var(--bottom-inset));
+  max-height: calc(var(--dialog-viewport-height, 100dvh) - var(--top-inset) - var(--bottom-inset));
+  margin: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #f6c88b47;
+  border-radius: 24px;
+  background: linear-gradient(150deg, #4d3c2df5, #241e19f7 44%, #1a1714fc 85%);
+  box-shadow: 0 28px 86px #0009, inset 0 1px 0 #ffe2bc2b;
+}
+.app-dialog.small-dialog[open] { max-width: 520px; }
+.app-dialog::backdrop { background: #0a0806b8; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.app-dialog.liquid::before { display: none; }
+.dialog-bar, .dialog-footer {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: linear-gradient(143deg, #f8d09a12, #140f0c38), #2c251f;
+}
+.dialog-bar { border-bottom: 1px solid #ffdab025; }
+.dialog-bar .dialog-heading { margin: 0; padding: 0; min-width: 0; gap: 10px; }
+.dialog-bar h2 { font-size: clamp(16px, 4.2vw, 22px); line-height: 1.12; color: var(--ivory); }
+.dialog-bar .dialog-heading p { font-size: 11px; }
+.dialog-bar .dialog-icon { flex: 0 0 38px; width: 38px; height: 38px; font-size: 19px; }
+.dialog-bar .dialog-close {
+  flex: 0 0 48px; width: 48px; height: 48px;
+  display: grid; place-items: center;
+  position: static; padding: 0;
+  background: #fff0dc10; color: var(--ivory);
+  border: 1px solid #ffe0ae35;
+  font: 28px/1 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+.dialog-scroll {
+  min-height: 0; min-width: 0; overflow: auto;
+  padding: 18px;
+  overscroll-behavior: contain;
+  scroll-padding-block: 14px;
+}
+.dialog-footer { border-top: 1px solid #ffdab02e; margin: 0; }
+.dialog-footer button { min-height: 46px; flex: 1; touch-action: manipulation; }
+.dialog-footer .back-button { color: var(--ivory); border: 1px solid #ffe0ae35; }
+.dialog-footer .save-button { flex: 1.25; font-weight: 800; }
+.dialog-bar button:focus-visible, .dialog-footer button:focus-visible,
+.event-editor input:focus-visible, .event-editor textarea:focus-visible,
+.event-editor select:focus-visible, .event-editor button:focus-visible,
+.event-media .photo-picker:focus-within {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+.event-editor.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.event-editor label, .event-editor select, .event-editor fieldset { min-width: 0; }
+.event-editor label[hidden] { display: none !important; }
+.event-editor input, .event-editor select, .event-editor textarea {
+  min-height: 45px; max-width: 100%; font-size: 16px;
+  background: #140f0c8c; border-color: #fff0d82b;
+}
+.event-editor input[type="date"] { appearance: none; -webkit-appearance: none; text-align: start; }
+.event-editor input[type="date"]::-webkit-date-and-time-value { text-align: start; }
+.event-media {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px; border: 1px solid #ffcf962c; border-radius: 17px;
+  background: linear-gradient(130deg, #fbd39b14, #d58a5005);
+}
+.event-media .photo-picker { position: relative; width: auto; max-width: 100%; }
+.event-media .photo-picker input {
+  display: block; position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.event-media .photo-picker span { flex: 0 0 56px; width: 56px; height: 56px; }
+.event-media .ai-photo-button { min-height: 46px; margin: 0; }
+@media (max-width: 600px) {
+  .event-editor.form-grid { grid-template-columns: minmax(0, 1fr); }
+  .dialog-bar, .dialog-footer { padding: 10px 13px; }
+  .dialog-scroll { padding: 14px; }
+  .event-media .ai-photo-button { width: 100%; }
+}
+@media (max-height: 510px) {
+  .dialog-bar .dialog-heading p { display: none; }
+  .dialog-bar, .dialog-footer { padding-block: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-dialog[open] { animation: glass-sheet-in 180ms ease-out; }
+  @keyframes glass-sheet-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+[data-keyboard-viewport] .app-dialog[open] {
+  --top-inset: 6px;
+  --bottom-inset: 6px;
+  bottom: auto;
+  margin-block: 0;
+}
+[data-keyboard-viewport] .dialog-bar .dialog-heading p { display: none; }
