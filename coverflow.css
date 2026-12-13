@@ -62,7 +62,7 @@
   opacity: 0;
   -webkit-user-select: none;
   user-select: none;
-  transform: translate3d(calc(-50% + var(--slide-x, 0%)), -50%, var(--slide-z, 0px))
+  transform: translate3d(calc(-50% + var(--slide-x, 0%) + var(--drag-x, 0px)), -50%, var(--slide-z, 0px))
     rotateY(var(--slide-angle, 0deg)) scale(var(--slide-scale, 1));
   backface-visibility: hidden;
 }
@@ -208,8 +208,28 @@
 }
 .event-detail-actions .danger-outline { border-color: #ff7ea474; color: var(--rose-highlight); }
 @media (prefers-reduced-motion: no-preference) {
-  .cover-card { transition: transform 430ms cubic-bezier(.2,.78,.25,1), opacity 320ms ease, visibility 0s linear 430ms; }
+  .coverflow { --cover-settle: 720ms; --cover-ease: cubic-bezier(.24,.68,.24,1); }
+  .cover-card {
+    transition: transform var(--cover-settle) var(--cover-ease), opacity 500ms ease-out,
+      visibility 0s linear var(--cover-settle);
+  }
   .cover-card[data-face="left"], .cover-card[data-face="right"], .cover-card[data-face="center"] { transition-delay: 0s; }
+  .cover-viewport.cover-dragging .cover-card { transition: none; }
+  .cover-card.cover-wrap { transition: none; }
+  .cover-card.cover-wrap[data-face="left"], .cover-card.cover-wrap[data-face="right"] {
+    animation: cover-side-return 500ms ease-out 100ms both;
+  }
+  @keyframes cover-side-return {
+    from { opacity: 0; }
+    to { opacity: .88; }
+  }
+  #eventDetailDialog[open] { animation: detail-cover-enter 420ms cubic-bezier(.18,.68,.28,1) both; }
+  @keyframes detail-cover-enter {
+    from { opacity: .24; transform: translateY(14px) scale(.986); }
+    to { opacity: 1; transform: none; }
+  }
+  .cover-bar button { transition: transform 140ms ease; }
+  .cover-bar button:active:not(:disabled) { transform: scale(.95); }
 }
 .cover-card[data-face="left"] .cover-monogram { justify-self: start; margin-inline-start: 14%; }
 .cover-card[data-face="right"] .cover-monogram { justify-self: end; margin-inline-end: 14%; }

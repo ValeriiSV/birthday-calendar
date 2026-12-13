@@ -62,6 +62,7 @@ function eventLabel(x){return tr().eventTypes?.[x.eventType]||tr().eventTypes?.b
 const gallery = $("#birthdayList"), detailsDialog = $("#eventDetailDialog");
 let coverItems = [], coverIndex = 0, coverSelectedId = null, openDetailId = null;
 let swipe = null, blockGalleryClickUntil = 0;
+const coverReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function coverDistance(index) {
   let offset = index - coverIndex;
@@ -79,6 +80,10 @@ function paintCoverflow() {
   coverSelectedId = coverItems[coverIndex].id;
   gallery.querySelectorAll(".cover-card").forEach((card, index) => {
     const actual = coverDistance(index), offset = Math.max(-2, Math.min(2, actual));
+    const previous = card.dataset.offset;
+    const wrapped = previous !== undefined && Math.abs(Number(previous) - actual) > 1;
+    card.dataset.offset = String(actual);
+    if (wrapped) card.classList.add("cover-wrap");
     const selected = actual === 0;
     if (Math.abs(actual) > 1) {
       card.setAttribute("aria-hidden", "true");
@@ -93,6 +98,11 @@ function paintCoverflow() {
     card.style.setProperty("--slide-z", (selected ? 0 : Math.abs(actual) === 1 ? -52 : -120) + "px");
     card.style.setProperty("--slide-scale", selected ? 1 : Math.abs(actual) === 1 ? .88 : .72);
     if (selected) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current");
+    if (wrapped) {
+      // Reposition the circular edge behind the deck, rather than flying across it.
+      clearTimeout(card.coverWrapTimer);
+      card.coverWrapTimer = setTimeout(() => card.classList.remove("cover-wrap"), 630);
+    }
   });
   gallery.querySelector("[data-cover-step='-1']").disabled = coverItems.length === 2 && coverIndex === 0;
   gallery.querySelector("[data-cover-step='1']").disabled = coverItems.length === 2 && coverIndex === 1;
@@ -141,6 +151,7 @@ function openCoverDetails(item) {
 }
 
 function renderList() {
+  endCoverDrag();
   const t = tr();
   coverItems = filteredItems();
   if (detailsDialog.open && !items.some(item=>item.id===openDetailId)) detailsDialog.close();
@@ -187,17 +198,52 @@ gallery.addEventListener("keydown", event=>{
   event.preventDefault();
   moveCover(event.key === "ArrowLeft" ? -1 : 1);
 });
+function endCoverDrag() {
+  const current = swipe;
+  swipe = null;
+  if (!current) return;
+  if (current.frame) cancelAnimationFrame(current.frame);
+  current.viewport.classList.remove("cover-dragging");
+  current.viewport.style.removeProperty("--drag-x");
+}
+
 gallery.addEventListener("pointerdown", event=>{
-  if (!event.isPrimary || event.pointerType === "mouse" || !event.target.closest(".cover-viewport")) return;
-  swipe = { id:event.pointerId, x:event.clientX, y:event.clientY };
+  const viewport = event.target.closest(".cover-viewport");
+  if (!viewport || coverItems.length < 2 || !event.isPrimary || event.pointerType === "mouse") return;
+  endCoverDrag();
+  swipe = { id:event.pointerId, x:event.clientX, y:event.clientY, viewport, axis:null, frame:0 };
 }, { passive:true });
-window.addEventListener("pointercancel", event=>{if(swipe?.id===event.pointerId)swipe=null});
+
+window.addEventListener("pointermove", event=>{
+  const current = swipe;
+  if (!current || current.id !== event.pointerId) return;
+  const dx = event.clientX - current.x, dy = event.clientY - current.y;
+  if (!current.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+    if (Math.abs(dy) >= Math.abs(dx)) { endCoverDrag(); return; }
+    if (Math.abs(dx) > Math.abs(dy) * 1.3) current.axis = "x";
+  }
+  if (current.axis !== "x" || coverReducedMotion.matches) return;
+  if (current.frame) cancelAnimationFrame(current.frame);
+  current.frame = requestAnimationFrame(()=>{
+    if (swipe !== current) return;
+    current.frame = 0;
+    const edge = coverItems.length === 2 && (coverIndex === 0 ? dx > 0 : dx < 0);
+    const travel = Math.tanh(dx / 150) * (edge ? 35 : 106);
+    current.viewport.classList.add("cover-dragging");
+    current.viewport.style.setProperty("--drag-x", travel.toFixed(1) + "px");
+  });
+}, { passive:true });
+
+window.addEventListener("pointercancel", event=>{if(swipe?.id===event.pointerId)endCoverDrag()}, { passive:true });
 window.addEventListener("pointerup", event=>{
   if (!swipe || swipe.id !== event.pointerId) return;
   const dx=event.clientX-swipe.x, dy=event.clientY-swipe.y;
-  swipe=null;
+  const wasDragging = swipe.axis === "x";
+  endCoverDrag();
+  if (wasDragging || (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy))) {
+    blockGalleryClickUntil=performance.now()+450;
+  }
   if (Math.abs(dx)<38 || Math.abs(dx)<Math.abs(dy)*1.35) return;
-  blockGalleryClickUntil=performance.now()+450;
   moveCover(dx>0?-1:1);
 }, { passive:true });
 
