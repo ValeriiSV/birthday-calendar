@@ -107,3 +107,6 @@ Object.assign(I18N.ru,{closeDialog:"Закрыть",calendarNavigation:"Разд
 
 Object.assign(I18N.ro,{aiNetworkError:"Nu s-a putut stabili conexiunea. Verifică internetul și încearcă din nou.",aiServiceError:"Serviciul AI nu răspunde momentan. Încearcă din nou puțin mai târziu.",aiPhotoReady:"Imaginea e gata. Apasă Salvează ca să o păstrezi.",aiGreetingReady:"Felicitarea a fost actualizată."});
 Object.assign(I18N.ru,{aiNetworkError:"Не удалось подключиться. Проверьте интернет и повторите попытку.",aiServiceError:"Сервис ИИ временно не отвечает. Попробуйте немного позже.",aiPhotoReady:"Изображение готово. Нажмите «Сохранить», чтобы его оставить.",aiGreetingReady:"Поздравление обновлено."});
+
+Object.assign(I18N.ro,{coverPrev:"Aniversarea precedentă",coverNext:"Aniversarea următoare",coverOpen:"Deschide: {name}",coverTap:"Apasă pe card pentru detalii.",coverHelp:"Glisează sau folosește săgețile. Apasă pe un card pentru detalii.",coverAge:"Vârsta la aniversare",coverNoResults:"Nu am găsit aniversări pentru căutarea ta."});
+Object.assign(I18N.ru,{coverPrev:"Предыдущее событие",coverNext:"Следующее событие",coverOpen:"Открыть: {name}",coverTap:"Нажмите на карточку, чтобы увидеть детали.",coverHelp:"Листайте или используйте стрелки. Нажмите на карточку, чтобы увидеть детали.",coverAge:"Возраст в день рождения",coverNoResults:"Нет событий, подходящих под поиск."});

@@ -49,7 +49,7 @@ function zodiacText(date){const sign=zodiacInfo(date);return sign?`${sign.symbol
 function updateZodiacField(){const field=$("#personZodiac");const birthday=$("#personEventType").value==="birthday";if(field){field.value=birthday?zodiacText($("#personDate").value):"";field.closest("label").hidden=!birthday}const caption=$("#personDateLabel");caption.dataset.i18n=birthday?"birthDate":"eventDate";caption.textContent=tr()[caption.dataset.i18n]}
 function dayText(days){const t=tr();if(days===0)return t.todayLabel;if(days===1)return t.tomorrow;let n=t.day2;if(prefs.lang==="ru"){const a=days%10,b=days%100;n=a===1&&b!==11?t.day1:a>=2&&a<=4&&!(b>=12&&b<=14)?t.day2:t.day5}return`${t.inPrefix} ${days} ${n}`}
 function formatMoney(n){return new Intl.NumberFormat(prefs.lang==="ru"?"ru-RU":"ro-RO",{style:"currency",currency:profile?.currency||"MDL",maximumFractionDigits:0}).format(Number(n)||0)}
-function avatar(x,cls="mini-avatar"){return`<div class="${cls}">${x.photo?`<img src="${x.photo}" alt="">`:esc((x.name||"?").slice(0,1).toUpperCase())}</div>`}
+function avatar(x,cls="mini-avatar"){return`<div class="${cls}">${x.photo?`<img src="${esc(x.photo)}" alt="">`:esc((x.name||"?").slice(0,1).toUpperCase())}</div>`}
 function toast(text){const el=$("#toast");el.textContent=text;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2200)}
 function applyTheme(){const value=prefs.theme==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):prefs.theme;document.documentElement.dataset.theme=value;$("meta[name=theme-color]").content=value==="light"?"#cfedf7":"#071827"}
 function translate(){const t=tr();document.documentElement.lang=prefs.lang;$$("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t[el.dataset.i18nAria]));document.title=prefs.lang==="ru"?"Календарь дней рождения":"Calendarul aniversărilor";$$('[data-i18n]').forEach(el=>{if(t[el.dataset.i18n]!=null)el.textContent=t[el.dataset.i18n]});$$('[data-i18n-placeholder]').forEach(el=>el.placeholder=t[el.dataset.i18nPlaceholder]||"");$$('[data-i18n-title]').forEach(el=>el.title=t[el.dataset.i18nTitle]||"");$("#languageSlider").classList.toggle("ru",prefs.lang==="ru");$$('[data-lang]').forEach(b=>b.classList.toggle("active",b.dataset.lang===prefs.lang));renderRelations();renderFilters();updateProfileUI();renderAll()}
@@ -59,12 +59,152 @@ function filteredItems(){const q=$("#searchInput").value.trim().toLocaleLowerCas
 function emptyBlock(title,text,button=false){return`<div class="empty-state liquid"><div class="empty-icon">🎁</div><h3>${title}</h3><p>${text}</p>${button?`<button data-empty-add>＋ ${tr().add}</button>`:""}</div>`}
 function renderStats(){const now=new Date(),month=now.getMonth()+1,soon=items.filter(x=>birthdayInfo(x.date).days<=30).length,budget=items.reduce((s,x)=>s+(Number(x.budget)||0),0);$("#totalCount").textContent=items.length;$("#monthCount").textContent=items.filter(x=>parts(x.date).m===month).length;$("#soonCount").textContent=soon;$("#budgetCount").textContent=budget?new Intl.NumberFormat(prefs.lang==="ru"?"ru-RU":"ro-RO",{notation:"compact",maximumFractionDigits:1}).format(budget):"0";$("#addAllCalendar").disabled=!items.length;$("#listCount").textContent=items.length;if("setAppBadge" in navigator){items.filter(x=>birthdayInfo(x.date).days<=7).length?navigator.setAppBadge(soon).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}
 function eventLabel(x){return tr().eventTypes?.[x.eventType]||tr().eventTypes?.birthday||"Aniversare"}
-function renderSpotlight(){const x=[...items].sort((a,b)=>birthdayInfo(a.date).days-birthdayInfo(b.date).days)[0],t=tr();if(!x){$("#spotlight").innerHTML=emptyBlock(t.emptyTitle,t.emptyText,true);$('[data-empty-add]')?.addEventListener("click",()=>openPerson());return}const i=birthdayInfo(x.date),birthday=x.eventType==="birthday";$("#spotlight").innerHTML=`<div class="anniversary-stage" data-scene="spotlight-${esc(x.id)}"><article class="spotlight liquid anniversary-card-3d" data-event-kind="${x.eventType}"><div class="spotlight-top"><span>✦ ${t.nearest}</span><b>${dayText(i.days)}</b></div><div class="spotlight-main">${avatar(x,"avatar")}<div class="spotlight-copy"><h2>${esc(x.name)}</h2><p>${birthday?"🎂":"✦"} ${eventLabel(x)} · ${dateText(x.date)}${birthday?` · ${t.turns} ${i.age} ${t.years} · ${zodiacText(x.date)}`:""}</p><div class="spotlight-actions"><button data-msg="${x.id}">✨ ${t.message}</button><button data-cal="${x.id}">▣ ${t.calendarAction}</button><button data-edit="${x.id}">✎ ${t.edit}</button></div></div>${birthday?`<div class="age-ring"><strong>${i.age}</strong><small>${t.years}</small></div>`:""}</div></article></div>`;bindItemActions($("#spotlight"))}
-function renderList(){const list=filteredItems(),t=tr();$("#birthdayList").innerHTML=list.length?list.map(x=>{const i=birthdayInfo(x.date),rel=t.relations[x.relation]||x.relation,birthday=x.eventType==="birthday";return`<div class="anniversary-stage" data-scene="event-${esc(x.id)}"><article class="birthday-row liquid anniversary-card-3d ${i.days===0?"today":""}" data-event-kind="${x.eventType}">${avatar(x)}<div class="person"><h3>${esc(x.name)}</h3><p>${birthday?"🎂":"✦"} ${eventLabel(x)} · ${dateText(x.date,false)}${birthday?` · ${i.age} ${t.years} · ${zodiacText(x.date)}`:""}</p><span>${esc(rel)}${x.interests?` · ${esc(x.interests)}`:""}</span></div><div class="when"><b>${dayText(i.days)}</b><div class="row-actions"><button data-msg="${x.id}" title="${t.message}">✨</button><button data-cal="${x.id}" title="${t.calendarAction}">▣＋</button><button data-edit="${x.id}" title="${t.edit}">✎</button><button class="delete" data-del="${x.id}" title="${t.delete}">⌫</button></div></div></article></div>`}).join(""):emptyBlock(t.emptyTitle,t.emptyText,items.length===0);bindItemActions($("#birthdayList"));$('[data-empty-add]')?.addEventListener("click",()=>openPerson())}
+const gallery = $("#birthdayList"), detailsDialog = $("#eventDetailDialog");
+let coverItems = [], coverIndex = 0, coverSelectedId = null, openDetailId = null;
+let swipe = null, blockGalleryClickUntil = 0;
+
+function coverDistance(index) {
+  let offset = index - coverIndex;
+  const count = coverItems.length;
+  if (count > 2) {
+    if (offset > count / 2) offset -= count;
+    if (offset < -count / 2) offset += count;
+  }
+  return offset;
+}
+
+function paintCoverflow() {
+  const section = gallery.querySelector(".coverflow");
+  if (!section || !coverItems.length) return;
+  coverSelectedId = coverItems[coverIndex].id;
+  gallery.querySelectorAll(".cover-card").forEach((card, index) => {
+    const actual = coverDistance(index), offset = Math.max(-2, Math.min(2, actual));
+    const selected = actual === 0;
+    if (Math.abs(actual) > 1) {
+      card.setAttribute("aria-hidden", "true");
+      card.tabIndex = -1;
+    } else {
+      card.removeAttribute("aria-hidden");
+      card.tabIndex = 0;
+    }
+    card.dataset.face = selected ? "center" : actual === -1 ? "left" : actual === 1 ? "right" : "parked";
+    card.style.setProperty("--slide-x", offset * 49 + "%");
+    card.style.setProperty("--slide-angle", (offset < 0 ? -28 : offset > 0 ? 28 : 0) + "deg");
+    card.style.setProperty("--slide-z", (selected ? 0 : Math.abs(actual) === 1 ? -52 : -120) + "px");
+    card.style.setProperty("--slide-scale", selected ? 1 : Math.abs(actual) === 1 ? .88 : .72);
+    if (selected) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current");
+  });
+  gallery.querySelector("[data-cover-step='-1']").disabled = coverItems.length === 2 && coverIndex === 0;
+  gallery.querySelector("[data-cover-step='1']").disabled = coverItems.length === 2 && coverIndex === 1;
+  gallery.querySelector(".cover-position").textContent = `${coverIndex + 1} / ${coverItems.length}`;
+  gallery.querySelector(".cover-update").textContent = coverItems[coverIndex].name;
+}
+
+function moveCover(delta) {
+  const count = coverItems.length;
+  if (count < 2) return false;
+  const next = count > 2 ? (coverIndex + delta + count) % count : Math.max(0, Math.min(count - 1, coverIndex + delta));
+  if (next === coverIndex) return false;
+  const focusedCard = document.activeElement?.classList.contains("cover-card");
+  coverIndex = next;
+  paintCoverflow();
+  if (focusedCard) gallery.querySelector('.cover-card[data-face="center"]')?.focus({ preventScroll: true });
+  return true;
+}
+
+function openCoverDetails(item) {
+  const t = tr(), info = birthdayInfo(item.date), birthday = item.eventType === "birthday";
+  const rel = t.relations[item.relation] || item.relation;
+  const row = (label, value) => `<div class="detail-fact"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+  $("#eventDetailTitle").textContent = item.name;
+  $("#eventDetailType").textContent = eventLabel(item);
+  const target = $("#eventDetailBody");
+  target.innerHTML = `<div class="detail-cover" data-event-kind="${item.eventType}">${avatar(item,"avatar")}<div><strong>${esc(dayText(info.days))}</strong><span>${esc(dateText(item.date))}</span></div></div>
+    <dl class="event-facts">
+      ${rel ? row(t.relationQuestion, rel) : ""}
+      ${birthday ? row(t.coverAge, `${info.age} ${t.years}`) : ""}
+      ${birthday && zodiacText(item.date) ? row(t.zodiac, zodiacText(item.date)) : ""}
+      ${item.interests ? row(t.interests, item.interests) : ""}
+      ${!isPublicView && item.note ? row(t.note, item.note) : ""}
+    </dl>
+    ${isPublicView ? "" : `<div class="event-detail-actions">
+      <button type="button" data-msg="${esc(item.id)}">✦ ${esc(t.message)}</button>
+      <button type="button" data-cal="${esc(item.id)}">▣ ${esc(t.calendarAction)}</button>
+      <button type="button" data-edit="${esc(item.id)}">✎ ${esc(t.edit)}</button>
+      <button type="button" class="danger-outline" data-del="${esc(item.id)}">⌫ ${esc(t.delete)}</button>
+    </div>`}`;
+  target.querySelectorAll("[data-edit], [data-msg]").forEach(button=>button.addEventListener("click",()=>detailsDialog.close()));
+  bindItemActions(target);
+  openDetailId = item.id;
+  if (!detailsDialog.open) detailsDialog.showModal();
+  target.scrollTop = 0;
+}
+
+function renderList() {
+  const t = tr();
+  coverItems = filteredItems();
+  if (detailsDialog.open && !items.some(item=>item.id===openDetailId)) detailsDialog.close();
+  if (!coverItems.length) {
+    gallery.innerHTML = items.length ? emptyBlock(t.coverNoResults, "", false) : emptyBlock(t.emptyTitle,t.emptyText,!isPublicView);
+    gallery.querySelector("[data-empty-add]")?.addEventListener("click",()=>openPerson());
+    return;
+  }
+  coverIndex = Math.max(0, coverItems.findIndex(item=>item.id===coverSelectedId));
+  gallery.innerHTML = `<div class="coverflow" data-single="${coverItems.length===1}">
+    <div class="cover-viewport">
+      ${coverItems.map((item,index)=>`<button type="button" class="cover-card" data-cover-index="${index}" data-event-kind="${item.eventType}"
+        aria-label="${esc(t.coverOpen.replace("{name}",item.name))}" aria-controls="eventDetailDialog" aria-haspopup="dialog">
+        <span class="cover-art" aria-hidden="true">${item.photo ? `<img alt="" loading="lazy" decoding="async" draggable="false" src="${esc(item.photo)}">` : `<span class="cover-monogram">${esc(Array.from(item.name || "?")[0])}</span>`}</span>
+        <span class="cover-caption"><strong>${esc(item.name)}</strong><small>${esc(eventLabel(item))}</small></span>
+      </button>`).join("")}
+    </div>
+    <div class="cover-bar">
+      <button type="button" data-cover-step="-1" aria-label="${esc(t.coverPrev)}"><span aria-hidden="true">‹</span></button>
+      <span class="cover-position" aria-hidden="true"></span><span class="cover-update visually-hidden" role="status"></span>
+      <button type="button" data-cover-step="1" aria-label="${esc(t.coverNext)}"><span aria-hidden="true">›</span></button>
+    </div>
+    <p class="cover-hint">${esc(coverItems.length===1?t.coverTap:t.coverHelp)}</p>
+  </div>`;
+  paintCoverflow();
+}
+
+$("#eventDetailBack").addEventListener("click",()=>detailsDialog.close());
+detailsDialog.addEventListener("close",()=>{if(!detailsDialog.open)openDetailId=null});
+gallery.addEventListener("click", event => {
+  const arrow = event.target.closest("[data-cover-step]");
+  if (arrow) { moveCover(Number(arrow.dataset.coverStep)); return; }
+  const card = event.target.closest(".cover-card");
+  if (!card || (event.detail !== 0 && performance.now() < blockGalleryClickUntil)) return;
+  const index = Number(card.dataset.coverIndex);
+  if (!coverItems[index]) return;
+  coverIndex = index;
+  paintCoverflow();
+  openCoverDetails(coverItems[index]);
+});
+gallery.addEventListener("keydown", event=>{
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  if (!event.target.closest(".coverflow")) return;
+  event.preventDefault();
+  moveCover(event.key === "ArrowLeft" ? -1 : 1);
+});
+gallery.addEventListener("pointerdown", event=>{
+  if (!event.isPrimary || event.pointerType === "mouse" || !event.target.closest(".cover-viewport")) return;
+  swipe = { id:event.pointerId, x:event.clientX, y:event.clientY };
+}, { passive:true });
+window.addEventListener("pointercancel", event=>{if(swipe?.id===event.pointerId)swipe=null});
+window.addEventListener("pointerup", event=>{
+  if (!swipe || swipe.id !== event.pointerId) return;
+  const dx=event.clientX-swipe.x, dy=event.clientY-swipe.y;
+  swipe=null;
+  if (Math.abs(dx)<38 || Math.abs(dx)<Math.abs(dy)*1.35) return;
+  blockGalleryClickUntil=performance.now()+450;
+  moveCover(dx>0?-1:1);
+}, { passive:true });
+
 function renderYear(){const t=tr();$("#yearGrid").innerHTML=t.months.map((name,index)=>{const list=items.filter(x=>parts(x.date).m===index+1).sort((a,b)=>parts(a.date).d-parts(b.date).d);return`<div class="anniversary-stage month-stage" data-scene="month-${index}"><article class="month-card liquid anniversary-card-3d"><header><h3>${name}</h3><span>${list.length}</span></header>${list.length?list.map(x=>`<div class="month-person" data-event-kind="${x.eventType}"><b>${String(parts(x.date).d).padStart(2,"0")}</b><span>${esc(x.name)}</span></div>`).join(""):`<p class="month-empty">${t.emptyYear}</p>`}</article></div>`}).join("")}
 function suggestedGift(x){if(x.gift)return x.gift;const s=String(x.interests||"").toLowerCase(),ru=prefs.lang==="ru";if(/cafe|coffee|коф/.test(s))return ru?"Подарочный набор кофе или термокружка":"Set de cafea sau cană termo";if(/carte|book|книг/.test(s))return ru?"Книга или сертификат книжного магазина":"Carte sau voucher la librărie";if(/travel|călător|путеше/.test(s))return ru?"Дорожный органайзер или впечатление":"Organizator de călătorie sau experiență";if(/sport|fitness|спорт/.test(s))return ru?"Спортивный аксессуар или абонемент":"Accesoriu sportiv sau abonament";if(/beauty|frumuse|космет/.test(s))return ru?"Набор ухода или сертификат SPA":"Set de îngrijire sau voucher SPA";return ru?"Персональный подарок по интересам":"Cadou personalizat după interese"}
 function renderGifts(){const t=tr(),list=items.filter(x=>x.gift||x.interests||Number(x.budget));$("#giftBudgetTotal").textContent=formatMoney(items.reduce((s,x)=>s+(Number(x.budget)||0),0));$("#giftList").innerHTML=list.length?list.sort((a,b)=>birthdayInfo(a.date).days-birthdayInfo(b.date).days).map(x=>`<article class="gift-row liquid"><span class="gift-icon">🎁</span><div class="gift-copy"><h3>${esc(x.name)}</h3><p>${esc(suggestedGift(x))}</p>${x.interests?`<p>♡ ${esc(x.interests)}</p>`:""}<div class="gift-tools"><select data-gift-status="${x.id}" aria-label="${t.giftProgress||"Progres"}">${giftStatuses.map(s=>`<option value="${s}" ${x.giftStatus===s?"selected":""}>${t.giftStatuses?.[s]||s}</option>`).join("")}</select><button class="ai-gift-button" type="button" data-ai-gift="${x.id}">✦ ${t.aiGiftButton||"Sfaturi AI"}</button><button class="history-button" type="button" data-gift-history="${x.id}">↺ ${t.giftHistory||"Istoric"}</button></div></div><strong>${x.budget?formatMoney(x.budget):""}</strong></article>`).join(""):emptyBlock(t.emptyGifts,"",false);$$('[data-gift-status]').forEach(s=>s.onchange=()=>updateItem(s.dataset.giftStatus,{giftStatus:s.value}))}
-function renderAll(){renderStats();renderSpotlight();renderList();renderYear();renderGifts()}
+function renderAll(){renderStats();renderList();renderYear();renderGifts()}
 function bindItemActions(root){root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openPerson(items.find(x=>x.id===b.dataset.edit)));root.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>openMessage(items.find(x=>x.id===b.dataset.msg)));root.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>downloadCalendar(items.filter(x=>x.id===b.dataset.cal)));root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm(tr().deleteAsk)){items=items.filter(x=>x.id!==b.dataset.del);saveItems();renderAll();toast(tr().deleted)}})}
 function openPerson(x=null){const t=tr(),form=$("#birthdayForm");form.reset();relation=x?.relation||"family";pendingPhoto=x?.photo||"";$("#personId").value=x?.id||"";$("#personName").value=x?.name||"";$("#personDate").value=x?.date||"";$("#personPhone").value=x?.phone||"";$("#personInterests").value=x?.interests||"";$("#personGift").value=x?.gift||"";$("#personBudget").value=x?.budget||"";$("#personNote").value=x?.note||"";$("#personEventType").value=x?.eventType||"birthday";$("#personPersonality").value=x?.personality||"";$("#personStyle").value=x?.style||"";$("#personWishlist").value=x?.wishlist||"";$("#birthdayDialogTitle").textContent=x?t.editTitle:t.addTitle;updateZodiacField();renderRelations();renderPhoto();const dialog=$("#birthdayDialog");if(!dialog.open)dialog.showModal();form.scrollTop=0}
 function renderPhoto(){$("#photoPreview").innerHTML=pendingPhoto?`<img src="${pendingPhoto}" alt="">`:"＋"}
