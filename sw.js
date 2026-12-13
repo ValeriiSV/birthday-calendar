@@ -1,4 +1,4 @@
-const CACHE = "birthday-calendar-v13";
+const CACHE = "birthday-calendar-v14";
 const ASSETS = ["./", "./index.html", "./styles.css", "./glass.css", "./auth-ai.css", "./wow.css", "./contact-picker.css", "./studio-theme.css", "./liquid-glass.css", "./anniversary-3d.css", "./coverflow.css", "./anniversary-3d.js", "./app.js", "./firebase-config.js", "./firebase-init.js", "./ai-features.js", "./wow-features.js", "./weather.js", "./i18n.js", "./install.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => event.waitUntil(

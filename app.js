@@ -202,7 +202,6 @@ function endCoverDrag() {
   const current = swipe;
   swipe = null;
   if (!current) return;
-  if (current.frame) cancelAnimationFrame(current.frame);
   current.viewport.classList.remove("cover-dragging");
   current.viewport.style.removeProperty("--drag-x");
 }
@@ -211,7 +210,7 @@ gallery.addEventListener("pointerdown", event=>{
   const viewport = event.target.closest(".cover-viewport");
   if (!viewport || coverItems.length < 2 || !event.isPrimary || event.pointerType === "mouse") return;
   endCoverDrag();
-  swipe = { id:event.pointerId, x:event.clientX, y:event.clientY, viewport, axis:null, frame:0 };
+  swipe = { id:event.pointerId, x:event.clientX, y:event.clientY, viewport, axis:null };
 }, { passive:true });
 
 window.addEventListener("pointermove", event=>{
@@ -223,15 +222,10 @@ window.addEventListener("pointermove", event=>{
     if (Math.abs(dx) > Math.abs(dy) * 1.3) current.axis = "x";
   }
   if (current.axis !== "x" || coverReducedMotion.matches) return;
-  if (current.frame) cancelAnimationFrame(current.frame);
-  current.frame = requestAnimationFrame(()=>{
-    if (swipe !== current) return;
-    current.frame = 0;
-    const edge = coverItems.length === 2 && (coverIndex === 0 ? dx > 0 : dx < 0);
-    const travel = Math.tanh(dx / 150) * (edge ? 35 : 106);
-    current.viewport.classList.add("cover-dragging");
-    current.viewport.style.setProperty("--drag-x", travel.toFixed(1) + "px");
-  });
+  const edge = coverItems.length === 2 && (coverIndex === 0 ? dx > 0 : dx < 0);
+  const travel = Math.tanh(dx / 150) * (edge ? 35 : 106);
+  current.viewport.classList.add("cover-dragging");
+  current.viewport.style.setProperty("--drag-x", travel.toFixed(1) + "px");
 }, { passive:true });
 
 window.addEventListener("pointercancel", event=>{if(swipe?.id===event.pointerId)endCoverDrag()}, { passive:true });
