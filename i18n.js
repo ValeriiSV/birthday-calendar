@@ -102,5 +102,5 @@ Object.assign(window.I18N.ru, {
   weatherVenueIndoor: "праздник лучше провести в помещении.", weatherVenueOutdoor: "отлично подойдёт и для праздника на улице."
 });
 
-Object.assign(I18N.ro,{closeDialog:"Închide",eventDate:"Data evenimentului"});
-Object.assign(I18N.ru,{closeDialog:"Закрыть",eventDate:"Дата события"});
+Object.assign(I18N.ro,{closeDialog:"Închide",calendarNavigation:"Secțiuni calendar",eventDate:"Data evenimentului"});
+Object.assign(I18N.ru,{closeDialog:"Закрыть",calendarNavigation:"Разделы календаря",eventDate:"Дата события"});

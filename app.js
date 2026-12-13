@@ -51,7 +51,7 @@ function dayText(days){const t=tr();if(days===0)return t.todayLabel;if(days===1)
 function formatMoney(n){return new Intl.NumberFormat(prefs.lang==="ru"?"ru-RU":"ro-RO",{style:"currency",currency:profile?.currency||"MDL",maximumFractionDigits:0}).format(Number(n)||0)}
 function avatar(x,cls="mini-avatar"){return`<div class="${cls}">${x.photo?`<img src="${x.photo}" alt="">`:esc((x.name||"?").slice(0,1).toUpperCase())}</div>`}
 function toast(text){const el=$("#toast");el.textContent=text;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2200)}
-function applyTheme(){const value=prefs.theme==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):prefs.theme;document.documentElement.dataset.theme=value;$("meta[name=theme-color]").content="#171411"}
+function applyTheme(){const value=prefs.theme==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):prefs.theme;document.documentElement.dataset.theme=value;$("meta[name=theme-color]").content=value==="light"?"#cfedf7":"#071827"}
 function translate(){const t=tr();document.documentElement.lang=prefs.lang;$$("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t[el.dataset.i18nAria]));document.title=prefs.lang==="ru"?"Календарь дней рождения":"Calendarul aniversărilor";$$('[data-i18n]').forEach(el=>{if(t[el.dataset.i18n]!=null)el.textContent=t[el.dataset.i18n]});$$('[data-i18n-placeholder]').forEach(el=>el.placeholder=t[el.dataset.i18nPlaceholder]||"");$$('[data-i18n-title]').forEach(el=>el.title=t[el.dataset.i18nTitle]||"");$("#languageSlider").classList.toggle("ru",prefs.lang==="ru");$$('[data-lang]').forEach(b=>b.classList.toggle("active",b.dataset.lang===prefs.lang));renderRelations();renderFilters();updateProfileUI();renderAll()}
 function renderRelations(){$("#relationGrid").innerHTML=relationKeys.map(k=>`<button type="button" data-relation="${k}" class="${relation===k?"selected":""}"><span>${icons[k]}</span>${tr().relations[k]}</button>`).join("");$$('[data-relation]').forEach(b=>b.onclick=()=>{relation=b.dataset.relation;renderRelations()})}
 function renderFilters(){const t=tr(),filters=[["all",t.all],["month",t.thisMonth],["soon",t.next30],...relationKeys.map(k=>[k,`${icons[k]} ${t.relations[k]}`])];$("#filterRow").innerHTML=filters.map(([k,label])=>`<button class="${filter===k?"active":""}" data-filter="${k}">${label}</button>`).join("");$$('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderFilters();renderList()})}
@@ -82,8 +82,19 @@ function calendarEvent(x){const t=tr(),{y,m,d}=parts(x.date),start=`${y}${String
 function downloadCalendar(list){if(!list.length)return;const body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Birthday Calendar//RO-RU","CALSCALE:GREGORIAN","METHOD:PUBLISH",...list.map(calendarEvent),"END:VCALENDAR"].join("\r\n"),url=URL.createObjectURL(new Blob([body],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=list.length===1?`birthday-${list[0].name.replace(/\s+/g,"-")}.ics`:"birthdays.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportBackup(){const blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),profile,prefs,items},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`birthday-calendar-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(tr().exported)}
 async function importBackup(file){try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items))throw 0;items=data.items;profile=data.profile||profile;prefs={...prefs,...data.prefs};saveItems();savePrefs();localStorage.setItem(PROFILE,JSON.stringify(profile));applyTheme();translate();toast(tr().imported)}catch{toast(tr().invalidBackup)}}
-$$('[data-lang]').forEach(b=>b.onclick=()=>{prefs.lang=b.dataset.lang;savePrefs();translate();updateZodiacField()});$$('[data-view]').forEach(b=>b.onclick=()=>{$$('[data-view]').forEach(x=>x.classList.toggle("active",x===b));$$('.view-panel').forEach(x=>x.classList.remove("active"));$(`#${b.dataset.view}View`).classList.add("active")});
-$("#openAdd").onclick=()=>openPerson();$("#openProfile").onclick=openProfile;$("#openSettings").onclick=()=>{$("#themeSelect").value=prefs.theme;updateProfileUI();$("#settingsDialog").showModal()};$("#editProfile").onclick=openProfile;$("#toggleFilters").onclick=()=>$("#filterRow").hidden=!$("#filterRow").hidden;$("#searchInput").oninput=renderList;$("#addAllCalendar").onclick=()=>downloadCalendar(items);
+$$('[data-lang]').forEach(b=>b.onclick=()=>{prefs.lang=b.dataset.lang;savePrefs();translate();updateZodiacField()});const navigation=$(".view-tabs"),navigationButtons=$$(".view-tabs [data-view]");
+navigationButtons.forEach(button=>button.addEventListener("click",()=>{
+  const target=button.dataset.view;
+  if(navigation.dataset.current===target)return;
+  navigation.dataset.current=target;
+  navigationButtons.forEach(tab=>{
+    const active=tab===button;
+    tab.classList.toggle("active",active);
+    if(active)tab.setAttribute("aria-current","true");else tab.removeAttribute("aria-current");
+  });
+  $$(".view-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target+"View"));
+}));
+$("#openAdd").onclick=()=>openPerson();$("#openProfile").onclick=openProfile;$("#openSettings").onclick=()=>{$("#themeSelect").value=prefs.theme;updateProfileUI();$("#settingsDialog").showModal()};$("#editProfile").onclick=openProfile;$("#toggleFilters").onclick=e=>{const filters=$("#filterRow");filters.hidden=!filters.hidden;e.currentTarget.setAttribute("aria-expanded",String(!filters.hidden))};$("#searchInput").oninput=renderList;$("#addAllCalendar").onclick=()=>downloadCalendar(items);
 $("#personPhoto").onchange=async e=>{if(!e.target.files[0])return;try{pendingPhoto=await processPhoto(e.target.files[0]);renderPhoto()}catch{toast(tr().photoError)}};
 $("#personDate").oninput=updateZodiacField;
 $("#personEventType").addEventListener("change",updateZodiacField);
