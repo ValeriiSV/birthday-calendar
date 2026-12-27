@@ -217,3 +217,23 @@ body,[data-theme="light"] body{background:radial-gradient(ellipse at 90% -20%,#5
 .moment-shell .public-banner:not([hidden]){grid-row:1}
 .moment-shell:has(.public-banner:not([hidden])) .topbar{grid-row:2}
 .moment-shell:has(.public-banner:not([hidden])) .moment-nav,.moment-shell:has(.public-banner:not([hidden])) .view-panel{grid-row:3}
+
+/* Atelier gift — photorealistic product rendering, softly suspended in the glass card. */
+.moment-art-luxe{width:54%;display:grid;place-items:center;perspective:900px;overflow:hidden;isolation:isolate}
+.moment-art-luxe:before{content:"";position:absolute;width:83%;aspect-ratio:1;left:10%;top:10%;background:radial-gradient(ellipse,#e9c9a21c 0, #a4cce71a 35%,transparent 70%);filter:blur(13px);pointer-events:none}
+.moment-luxe-orbit{position:absolute;top:13%;left:8%;width:84%;height:73%;border:1px solid #d9e7ef23;border-radius:50%;transform:rotateZ(-18deg) rotateY(-24deg);box-shadow:inset 0 0 30px #def5ff0b;pointer-events:none}
+.moment-luxe-orbit.orbit-inner{top:40%;left:2%;width:96%;height:31%;border-color:#e5ccaa40;transform:rotateZ(-17deg);box-shadow:none}
+.moment-gift-render{width:94%;height:94%;object-fit:contain;position:absolute;top:3%;left:3%;max-height:none;filter:drop-shadow(0 25px 16px #0812217a);transform-origin:50% 50%;transform:translateY(-2px);animation:luxeGiftFloat 9s ease-in-out infinite;z-index:1}
+.moment-luxe-glint{position:absolute;right:15%;top:16%;font-size:15px;color:#f4d8af;text-shadow:0 0 22px #ffdaaa8a;opacity:.78;z-index:2;animation:luxeGlint 7s ease-in-out infinite}
+@keyframes luxeGiftFloat{0%,100%{transform:translate3d(0,1px,0) rotateZ(-1deg)}50%{transform:translate3d(0,-9px,0) rotateZ(1deg)}}
+@keyframes luxeGlint{0%,100%{opacity:.42}50%{opacity:.85}}
+@media(max-width:760px){.moment-art-luxe{width:51%;right:0}.moment-gift-render{width:104%;height:83%;left:-2%;top:8.5%;filter:drop-shadow(0 15px 12px #07132370)}.moment-luxe-orbit{height:60%;top:20%}.moment-luxe-orbit.orbit-inner{height:26%;top:43%}.moment-luxe-glint{font-size:12px;top:19%;right:12%}}
+@media(max-width:365px){.moment-gift-render{width:100%;left:0}}
+@media(prefers-reduced-motion:reduce){.moment-gift-render,.moment-luxe-glint{animation:none!important;transform:none}}
+/* Reserve a separate visual column so the gift never competes with a long name. */
+.moment-hero-copy{width:58%}
+.moment-art-luxe{width:46%}
+.moment-gift-render{width:96%;left:2%}
+@media(min-width:761px) and (max-width:980px){.moment-dashboard{grid-template-columns:1fr}.moment-hero{min-height:290px}.moment-art-luxe{width:46%}}
+@media(max-width:760px){.moment-hero-copy{width:58%}.moment-art-luxe{width:43%}.moment-gift-render{width:100%;left:0;top:8.5%}.moment-count{gap:5px}.moment-count span{white-space:normal;max-width:69px;line-height:1.4}.moment-hero h2{font-size:clamp(22px,6.1vw,25px);overflow-wrap:anywhere}.moment-hero p{max-width:100%;line-height:1.4}}
+@media(max-width:365px){.moment-count strong{font-size:64px}.moment-count span{max-width:60px;font-size:8px}.moment-hero-copy{width:59%}.moment-art-luxe{width:41%}.moment-gift-render{top:5%;height:90%}.moment-hero h2{font-size:22px}.moment-cta{padding-inline:11px;gap:8px;font-size:12px}}

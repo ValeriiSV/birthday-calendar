@@ -1,5 +1,5 @@
-const CACHE = "birthday-calendar-v15";
-const ASSETS = ["./", "./index.html", "./styles.css", "./glass.css", "./auth-ai.css", "./wow.css", "./contact-picker.css", "./studio-theme.css", "./liquid-glass.css", "./anniversary-3d.css", "./coverflow.css", "./anniversary-3d.js", "./app.js?v=15", "./moment-studio.css?v=1", "./moment-reminders.js?v=1", "./firebase-config.js", "./firebase-init.js", "./ai-features.js", "./wow-features.js", "./weather.js", "./i18n.js", "./install.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "birthday-calendar-v16";
+const ASSETS = ["./", "./index.html", "./styles.css", "./glass.css", "./auth-ai.css", "./wow.css", "./contact-picker.css", "./studio-theme.css", "./liquid-glass.css", "./anniversary-3d.css", "./coverflow.css", "./anniversary-3d.js", "./app.js?v=15", "./moment-studio.css?v=2", "./moment-gift-luxe.webp", "./moment-reminders.js?v=1", "./firebase-config.js", "./firebase-init.js", "./ai-features.js", "./wow-features.js", "./weather.js", "./i18n.js", "./install.js", "./manifest.webmanifest", "./icon.svg"];
 const STATIC=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("birthday-calendar-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
