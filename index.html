@@ -3,38 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071827">
+  <meta name="theme-color" content="#101827">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Aniversări">
   <meta name="description" content="Calendar personal pentru aniversări, în română și rusă">
   <title>Calendarul aniversărilor</title>
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="auth-ai.css"><link rel="stylesheet" href="wow.css"><link rel="stylesheet" href="contact-picker.css"><link rel="stylesheet" href="studio-theme.css"><link rel="stylesheet" href="liquid-glass.css"><link rel="stylesheet" href="anniversary-3d.css"><link rel="stylesheet" href="coverflow.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="auth-ai.css"><link rel="stylesheet" href="wow.css"><link rel="stylesheet" href="contact-picker.css"><link rel="stylesheet" href="studio-theme.css"><link rel="stylesheet" href="liquid-glass.css"><link rel="stylesheet" href="anniversary-3d.css"><link rel="stylesheet" href="coverflow.css"><link rel="stylesheet" href="moment-studio.css?v=1">
 </head>
 <body>
   <div class="aurora aurora-one"></div><div class="aurora aurora-two"></div><div class="aurora aurora-three"></div>
-  <main class="app-shell">
+  <main class="app-shell moment-shell">
     <div class="public-banner" id="publicBanner" hidden></div>
     <header class="topbar">
+      <div class="moment-mark"><span class="moment-icon" aria-hidden="true">✦</span><div><b>MOMENT<span> / </span>STUDIO</b><small>BIRTHDAY CALENDAR</small></div></div>
       <button class="profile-chip liquid" id="openProfile" aria-label="Profil"><span class="profile-avatar" id="profileAvatar">V</span><span><small data-i18n="hello">Salut</small><strong id="profileName">Profilul meu</strong></span></button>
-      <div class="header-actions"><button class="account-button liquid" id="openAuth" type="button"><span>♙</span><span data-i18n="signIn">Intră în cont</span></button><div class="language-slider" id="languageSlider"><span></span><button class="active" data-lang="ro">RO</button><button data-lang="ru">RU</button></div><button class="icon-button liquid" id="openSettings">⚙︎</button><button class="add-button" id="openAdd">＋</button></div>
+      <div class="header-actions"><button class="account-button liquid" id="openAuth" type="button"><span>♙</span><span data-i18n="signIn">Intră în cont</span></button><div class="language-slider" id="languageSlider"><span></span><button class="active" data-lang="ro">RO</button><button data-lang="ru">RU</button></div><button class="icon-button liquid" id="openSettings">⚙︎</button><button class="add-button" id="openAdd" data-i18n-aria="add">＋ <span data-i18n="add">Adaugă</span></button></div>
     </header>
-    <section class="hero-title"><p class="eyebrow" data-i18n="assistant">Asistent personal</p><h1><span data-i18n="titleA">Calendarul</span> <span class="gradient-text" data-i18n="titleB">aniversărilor</span></h1></section>
-    <nav class="view-tabs liquid" data-current="home" data-i18n-aria="calendarNavigation" aria-label="Secțiuni calendar"><button class="active" data-view="home" aria-current="true" aria-controls="homeView">⌂ <span data-i18n="home">Acasă</span></button><button data-view="year" aria-controls="yearView">▦ <span data-i18n="yearView">Anual</span></button><button data-view="gifts" aria-controls="giftsView">♢ <span data-i18n="gifts">Cadouri</span></button><button data-view="wow" aria-controls="wowView">✦ <span data-i18n="wowHub">WOW</span></button></nav>
+    <nav class="view-tabs moment-nav liquid" data-current="home" data-i18n-aria="calendarNavigation" aria-label="Secțiuni calendar">
+      <button class="active" data-view="home" aria-current="true" aria-controls="homeView"><i aria-hidden="true">⌂</i><span data-i18n="home">Acasă</span></button>
+      <button data-view="year" aria-controls="yearView"><i aria-hidden="true">▦</i><span data-i18n="yearView">Anual</span></button>
+      <button data-view="gifts" aria-controls="giftsView"><i aria-hidden="true">◇</i><span data-i18n="gifts">Cadouri</span></button>
+      <button data-view="reminders" aria-controls="remindersView"><i aria-hidden="true">◷</i><span data-i18n="momentAlerts">Alerte</span></button>
+      <button data-view="wow" aria-controls="wowView"><i aria-hidden="true">✦</i><span data-i18n="momentTools">Asistent</span></button>
+    </nav>
     <section id="homeView" class="view-panel active">
-      <section class="list-section cover-section" aria-labelledby="homeEventsTitle">
-        <div class="section-heading"><div><p class="eyebrow" data-i18n="dates">Date importante</p><h2 id="homeEventsTitle" data-i18n="birthdays">Aniversări</h2></div><span class="count-pill" id="listCount">0</span></div>
-        <div class="list-tools"><label class="search liquid">⌕<input id="searchInput" data-i18n-placeholder="search" placeholder="Caută o persoană"></label><button class="filter-button liquid" id="toggleFilters" aria-controls="filterRow" aria-expanded="false">≡ <span data-i18n="filter">Filtre</span></button></div>
-        <div class="filter-row" id="filterRow" hidden></div><div class="birthday-list" id="birthdayList"></div>
-      </section>
+      <div class="moment-heading"><div><p class="eyebrow" data-i18n="momentPersonal">COLECȚIA TA PERSONALĂ</p><h1 data-i18n="momentTitle">Momente care contează.</h1><p data-i18n="momentSub">Oamenii dragi. Zile importante. Totul la timp.</p></div><div id="momentToday" class="moment-today" aria-live="off"></div></div>
+      <div class="moment-dashboard">
+        <article class="moment-hero liquid">
+          <div class="moment-hero-copy"><span class="moment-kicker"><span class="live-dot"></span><span data-i18n="nearest">Următoarea aniversare</span></span>
+          <div class="moment-count"><strong id="momentDays">—</strong><span id="momentDayLabel" data-i18n="momentDays">ZILE RĂMASE</span></div>
+          <h2 id="momentName">—</h2><p id="momentEventDate"></p>
+          <button id="momentOpen" class="moment-cta" type="button" disabled><span data-i18n="momentDetails">Vezi detaliile</span> <span aria-hidden="true">↗</span></button></div>
+          <div class="moment-art" aria-hidden="true"><div class="moment-halo halo-a"></div><div class="moment-halo halo-b"></div><div class="moment-gift"><div class="gift-face"><i></i><b>✦</b></div><div class="gift-top"></div><div class="gift-side"></div><div class="ribbon-loop loop-l"></div><div class="ribbon-loop loop-r"></div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="spark s4">·</span></div>
+          <div class="moment-hero-index">01 / <span id="momentCount">00</span></div>
+        </article>
+        <article class="moment-agenda liquid"><header><div><p class="eyebrow" data-i18n="momentNext">AGENDA</p><h2 data-i18n="momentUpcoming">Următoarele date</h2></div><span class="moment-tag" data-i18n="momentLive">ACTUAL</span></header><div class="moment-week" id="momentWeek"></div><div id="momentAgenda"></div><button id="momentYear" class="moment-text-button" type="button"><span data-i18n="yearCalendar">Calendar anual</span> ↗</button></article>
+      </div>
       <section class="summary-grid">
         <article class="stat-card liquid"><span class="stat-icon purple">👥</span><div><strong id="totalCount">0</strong><span data-i18n="total">persoane</span></div></article>
         <article class="stat-card liquid"><span class="stat-icon blue">🗓</span><div><strong id="monthCount">0</strong><span data-i18n="month">luna aceasta</span></div></article>
         <article class="stat-card liquid"><span class="stat-icon pink">🔔</span><div><strong id="soonCount">0</strong><span data-i18n="soon">în 30 de zile</span></div></article>
         <article class="stat-card liquid"><span class="stat-icon gold">◈</span><div><strong id="budgetCount">0</strong><span data-i18n="budget">buget cadouri</span></div></article>
       </section>
-      <section class="calendar-sync liquid"><div class="sync-icon">📅</div><div class="sync-copy"><strong data-i18n="calendar">Calendar iPhone</strong><span data-i18n="alerts">Alerte cu 30, 7 și 1 zi înainte</span></div><button id="addAllCalendar" disabled>⇩ <span data-i18n="addAll">Adaugă toate</span></button></section>
+      <section class="list-section cover-section" aria-labelledby="homeEventsTitle">
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="dates">Date importante</p><h2 id="homeEventsTitle" data-i18n="birthdays">Aniversări</h2></div><span class="count-pill" id="listCount">0</span></div>
+        <div class="list-tools"><label class="search liquid">⌕<input id="searchInput" data-i18n-placeholder="search" placeholder="Caută o persoană"></label><button class="filter-button liquid" id="toggleFilters" aria-controls="filterRow" aria-expanded="false">≡ <span data-i18n="filter">Filtre</span></button></div>
+        <div class="filter-row" id="filterRow" hidden></div><div class="birthday-list" id="birthdayList"></div>
+      </section>
+
+      <section class="calendar-sync moment-sync liquid"><div class="sync-icon" aria-hidden="true">◷</div><div class="sync-copy"><strong data-i18n="momentNative">Notificări native</strong><span data-i18n="momentNativeHint">Apple Calendar și Reminders • alerte la 09:00</span></div><button id="momentReminders" type="button"><span data-i18n="momentAlerts">Alerte</span> ↗</button><button id="addAllCalendar" class="moment-secondary" disabled>⇩ <span data-i18n="momentICS">Export calendar</span></button></section>
+    </section>
+    <section id="remindersView" class="view-panel">
+      <div class="moment-heading"><div><p class="eyebrow" data-i18n="momentNative">Notificări native</p><h1 data-i18n="momentReminderTitle">Nicio dată uitată.</h1><p data-i18n="momentReminderLead">Alege când vrei să fii anunțat.</p></div><span class="moment-tag" data-i18n="momentPrivate">PRIVAT</span></div>
+      <div class="moment-reminders-grid">
+        <article class="moment-panel liquid"><span class="moment-kicker">01 / <span data-i18n="momentSchedule">PROGRAMARE</span></span><h2 data-i18n="momentScheduleTitle">Când să te anunțăm?</h2><div class="moment-alerts"><label><input type="checkbox" data-reminder-offset="30" checked><span data-i18n="moment30">Cu 30 de zile înainte</span></label><label><input type="checkbox" data-reminder-offset="7" checked><span data-i18n="moment7">Cu 7 zile înainte</span></label><label><input type="checkbox" data-reminder-offset="1" checked><span data-i18n="moment1">Cu o zi înainte</span></label><label><input type="checkbox" data-reminder-offset="0" checked><span data-i18n="moment0">În ziua aniversării</span></label></div><label class="moment-time"><span data-i18n="momentTime">Ora alertei (ora locală)</span><input id="momentAlertTime" type="time" value="09:00"></label><p class="moment-small" id="momentExportCount"></p></article>
+        <article class="moment-panel liquid"><span class="moment-kicker">02 / APPLE REMINDERS</span><h2 data-i18n="momentApple">Reminders pe iPhone</h2><p data-i18n="momentAppleExplanation">Exportă doar numele, datele și alertele. Trimite fișierul în conversația cu Valerka pentru importul în lista iCloud Birthday Calendar.</p><div class="moment-native-note"><b data-i18n="momentNoAuto">Import la cerere</b><span data-i18n="momentNoAutoHint">Un site nu poate scrie direct în Reminders. După modificări, exportă din nou; importul automat în fundal nu este activ.</span></div><button id="momentExportReminders" class="moment-cta" type="button"><span data-i18n="momentExport">Exportă pentru Reminders</span> ⇩</button></article>
+        <article class="moment-panel liquid"><span class="moment-kicker">03 / APPLE CALENDAR</span><h2 data-i18n="calendar">Calendar iPhone</h2><p data-i18n="momentCalendarExplanation">Descarcă evenimente anuale cu alerte configurate. Importă fișierul în Calendar și verifică o alertă.</p><button id="momentCalendarExport" class="moment-cta" type="button"><span data-i18n="momentICS">Export calendar</span> ⇩</button></article>
+        <article class="moment-panel liquid"><span class="moment-kicker">04 / <span data-i18n="momentInApp">ÎN APLICAȚIE</span></span><h2 data-i18n="momentForeground">Alerte în aplicație</h2><p data-i18n="momentForegroundHint">Aceste alerte sunt verificate la deschidere. Pentru notificări când Birthday este închis, folosește Reminders sau Calendar.</p><button id="momentForegroundButton" class="moment-cta moment-ghost" type="button"><span data-i18n="momentEnable">Activează alertele locale</span> ↗</button></article>
+      </div>
     </section>
     <section id="yearView" class="view-panel"><div class="section-heading"><div><p class="eyebrow" data-i18n="overview">Privire de ansamblu</p><h2 data-i18n="yearCalendar">Calendar anual</h2></div></div><div class="year-grid" id="yearGrid"></div></section>
     <section id="giftsView" class="view-panel"><div class="section-heading"><div><p class="eyebrow" data-i18n="planning">Planificare</p><h2 data-i18n="giftIdeas">Idei de cadouri</h2></div><strong id="giftBudgetTotal"></strong></div><div class="gift-list" id="giftList"></div></section>
@@ -142,5 +170,5 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="firebase-init.js"></script>
-  <script src="i18n.js"></script><script src="app.js"></script><script type="module" src="ai-features.js"></script><script type="module" src="wow-features.js"></script><script type="module" src="weather.js"></script><script src="install.js"></script><script type="module" src="anniversary-3d.js"></script>
+  <script src="i18n.js"></script><script src="moment-reminders.js?v=1"></script><script src="app.js?v=15"></script><script type="module" src="ai-features.js"></script><script type="module" src="wow-features.js"></script><script type="module" src="weather.js"></script><script src="install.js"></script><script type="module" src="anniversary-3d.js"></script>
 </body></html>

@@ -4,6 +4,7 @@ const state = () => window.BirthdayApp.getState();
 const lang = () => state().lang;
 const t = key => window.I18N?.[lang()]?.[key] || key;
 const notify = message => window.BirthdayApp.notify(message);
+const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const FAMILY_KEY = "birthday-family-code-v1";
 let historyPersonId = null;
 let familySyncTimer = null;
@@ -36,7 +37,7 @@ function renderReminder() {
   }
   const days = birthdayDays(upcoming.date);
   const budget = upcoming.budget ? `${upcoming.budget} ${state().profile?.currency || "MDL"}` : t("budgetFlexible");
-  box.innerHTML = `<span class="reminder-icon">🔔</span><div><b>${t("inDays").replace("{days}", days).replace("{name}", upcoming.name)}</b><small>${t("smartReminderText").replace("{budget}", budget)}</small></div><button type="button" data-reminder-gift="${upcoming.id}">${t("getIdeas")}</button>`;
+  box.innerHTML = `<span class="reminder-icon">🔔</span><div><b>${t("inDays").replace("{days}", days).replace("{name}", escapeHtml(upcoming.name))}</b><small>${t("smartReminderText").replace("{budget}", escapeHtml(budget))}</small></div><button type="button" data-reminder-gift="${escapeHtml(upcoming.id)}">${t("getIdeas")}</button>`;
   box.querySelector("button").onclick = () => {
     $$('[data-view]').find(button => button.dataset.view === "gifts")?.click();
     setTimeout(() => $(`[data-ai-gift="${upcoming.id}"]`)?.click(), 100);
@@ -60,23 +61,36 @@ function renderRelationshipMap() {
 }
 
 async function enableNotifications() {
+  if (new URLSearchParams(location.search).has("share")) return;
   if (!("Notification" in window)) return notify(t("notificationsUnsupported"));
-  const permission = await Notification.requestPermission();
-  if (permission !== "granted") return notify(t("notificationsDenied"));
-  notify(t("notificationsEnabled"));
-  sendDailyNotification();
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") return notify(t("notificationsDenied"));
+    notify(lang()==="ru"?"Локальные уведомления включены. Для фоновых уведомлений используйте Календарь или Напоминания.":"Alertele locale sunt activate. Pentru fundal, folosește Calendar sau Reminders.");
+    await sendDailyNotification();
+  } catch { notify(t("notificationsUnsupported")); }
 }
-
-function sendDailyNotification() {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const today = new Date().toISOString().slice(0, 10), key = `birthday-notified-${today}`;
+let notifying=false;
+async function sendDailyNotification() {
+  if (notifying || new URLSearchParams(location.search).has("share") || !("Notification" in window) || Notification.permission !== "granted") return;
+  const now=new Date(), today=[now.getFullYear(),now.getMonth()+1,now.getDate()].join("-");
+  const identity=state().user?.uid||"local";
+  const key = "moment-notified-"+identity+"-"+today;
   if (localStorage.getItem(key)) return;
-  const next = [...state().items].filter(item => birthdayDays(item.date) <= 7).sort((a, b) => birthdayDays(a.date) - birthdayDays(b.date))[0];
+  const next = [...state().items].filter(item => MomentReminders.days(item.date) <= 7).sort((a, b) => MomentReminders.days(a.date) - MomentReminders.days(b.date))[0];
   if (!next) return;
-  new Notification(t("notificationTitle"), { body: t("notificationBody").replace("{name}", next.name).replace("{days}", birthdayDays(next.date)), icon: "icon.svg" });
-  localStorage.setItem(key, "1");
+  notifying=true;
+  try{
+    const body=t("notificationBody").replace("{name}", next.name).replace("{days}", MomentReminders.days(next.date));
+    const registration=await navigator.serviceWorker?.getRegistration();
+    if(registration?.active && registration.showNotification)await registration.showNotification(t("notificationTitle"),{body,icon:"icon.svg",tag:"birthday-local-"+today});
+    else new Notification(t("notificationTitle"),{body,icon:"icon.svg"});
+    localStorage.setItem(key,"1");
+  }catch(error){console.warn("Local birthday notification unavailable",error)}
+  finally {notifying=false}
 }
-
+window.addEventListener("birthday-data-changed",sendDailyNotification);
+window.addEventListener("focus",sendDailyNotification);
 $("#enableNotifications").onclick = enableNotifications;
 $("#openPartyAI").onclick = () => $("#partyDialog").showModal();
 $("#partyForm").onsubmit = async event => {

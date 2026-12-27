@@ -8,7 +8,7 @@ Aplicație PWA pentru aniversări, bilingvă RO/RU, cu Apple Liquid Glass, contu
 - sincronizare privată per utilizator în Cloud Firestore, cu migrarea datelor locale la prima autentificare;
 - adăugare, editare și ștergere persoane, inclusiv fotografii;
 - filtre după relație, lună și următoarele 30 de zile;
-- calendar anual și alerte iPhone cu 30, 7 și 1 zi înainte;
+- calendar anual și export către Calendar iPhone cu alerte configurabile;
 - felicitări RO/RU pentru WhatsApp, Telegram și Share Sheet;
 - sfaturi de cadouri personalizate cu Workers AI;
 - imagini aniversare generate cu AI după interese și descriere;
@@ -31,7 +31,7 @@ Endpointurile `/api/gift-advice` și `/api/generate-image` verifică semnătura 
 - profil personal și mod public/privat — modul public generează un link accesibil oricui, doar-citire;
 - adăugare, editare și ștergere persoane, inclusiv fotografii;
 - filtre după relație, lună și următoarele 30 de zile;
-- calendar anual și alerte iPhone cu 30, 7 și 1 zi înainte;
+- calendar anual și export către Calendar iPhone cu alerte configurabile;
 - felicitări RO/RU pentru WhatsApp, Telegram și Share Sheet;
 - idei de cadouri, interese, buget și statistici;
 - backup/restaurare JSON;
@@ -63,3 +63,16 @@ Configurația Firebase, autentificarea Email/Password, domeniul Cloudflare Pages
 - Build output directory: `/`
 
 Fiecare modificare publicată în `main` declanșează automat un nou deployment.
+
+## Moment Studio — premium
+- Home: live countdown, 7-day agenda, editable event details, CSS 3D gift and coverflow,
+  responsive sidebar / safe-area mobile navigation, reduced motion and RO/RU.
+- Alerte: 30, 7, 1 și 0 zile, oră locală configurabilă. Exportul ICS include UID,
+  DTSTAMP, evenimente anuale și alerte; pentru 29 februarie, ultima zi a lunii februarie.
+- Exportul Reminders este un fișier JSON minimal al utilizatorului (nume, dată,
+  tip, ID și intervale), fără fotografii, telefoane, note sau date de cadouri.
+  Utilizatorul poate distribui fișierul către asistentul său conectat la Reminders.
+  Nu există scriere directă din PWA în Reminders, nici sincronizare automată în fundal.
+- Notificările locale sunt verificate la deschidere / focus, nu sunt Web Push.
+- Cheile localStorage, proiectul Firebase și fluxurile existente sunt păstrate.
+- Cache-ul Service Worker păstrează doar resurse statice explicite, nu răspunsurile API.
