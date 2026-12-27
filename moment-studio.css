@@ -237,3 +237,6 @@ body,[data-theme="light"] body{background:radial-gradient(ellipse at 90% -20%,#5
 @media(min-width:761px) and (max-width:980px){.moment-dashboard{grid-template-columns:1fr}.moment-hero{min-height:290px}.moment-art-luxe{width:46%}}
 @media(max-width:760px){.moment-hero-copy{width:58%}.moment-art-luxe{width:43%}.moment-gift-render{width:100%;left:0;top:8.5%}.moment-count{gap:5px}.moment-count span{white-space:normal;max-width:69px;line-height:1.4}.moment-hero h2{font-size:clamp(22px,6.1vw,25px);overflow-wrap:anywhere}.moment-hero p{max-width:100%;line-height:1.4}}
 @media(max-width:365px){.moment-count strong{font-size:64px}.moment-count span{max-width:60px;font-size:8px}.moment-hero-copy{width:59%}.moment-art-luxe{width:41%}.moment-gift-render{top:5%;height:90%}.moment-hero h2{font-size:22px}.moment-cta{padding-inline:11px;gap:8px;font-size:12px}}
+/* The same signature gift is the identity and the installed app icon. */
+.moment-mark .moment-icon{background:#17283a;overflow:hidden;padding:0;box-shadow:inset 0 1px 1px #ffffff34,0 6px 18px #0004;border:1px solid #dfc6a845}
+.moment-mark .moment-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}

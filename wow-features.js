@@ -83,8 +83,8 @@ async function sendDailyNotification() {
   try{
     const body=t("notificationBody").replace("{name}", next.name).replace("{days}", MomentReminders.days(next.date));
     const registration=await navigator.serviceWorker?.getRegistration();
-    if(registration?.active && registration.showNotification)await registration.showNotification(t("notificationTitle"),{body,icon:"icon.svg",tag:"birthday-local-"+today});
-    else new Notification(t("notificationTitle"),{body,icon:"icon.svg"});
+    if(registration?.active && registration.showNotification)await registration.showNotification(t("notificationTitle"),{body,icon:"moment-icon-192.png",tag:"birthday-local-"+today});
+    else new Notification(t("notificationTitle"),{body,icon:"moment-icon-192.png"});
     localStorage.setItem(key,"1");
   }catch(error){console.warn("Local birthday notification unavailable",error)}
   finally {notifying=false}
