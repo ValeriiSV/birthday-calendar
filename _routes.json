@@ -1,5 +1,39 @@
 {
   "version": 1,
-  "include": ["/api/*"],
-  "exclude": []
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/",
+    "/index.html",
+    "/styles.css",
+    "/glass.css",
+    "/auth-ai.css",
+    "/wow.css",
+    "/contact-picker.css",
+    "/studio-theme.css",
+    "/liquid-glass.css",
+    "/anniversary-3d.css",
+    "/coverflow.css",
+    "/anniversary-3d.js",
+    "/app.js",
+    "/moment-studio.css",
+    "/moment-gift-luxe.webp",
+    "/moment-reminders.js",
+    "/firebase-config.js",
+    "/firebase-init.js",
+    "/ai-features.js",
+    "/wow-features.js",
+    "/weather.js",
+    "/i18n.js",
+    "/install.js",
+    "/manifest.webmanifest",
+    "/icon.svg",
+    "/moment-icon-32.png",
+    "/moment-icon-180.png",
+    "/moment-icon-192.png",
+    "/moment-icon-512.png",
+    "/moment-icon-maskable-512.png",
+    "/sw.js"
+  ]
 }
