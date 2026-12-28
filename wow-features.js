@@ -6,6 +6,8 @@ const t = key => window.I18N?.[lang()]?.[key] || key;
 const notify = message => window.BirthdayApp.notify(message);
 const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const FAMILY_KEY = "birthday-family-code-v1";
+const familyKey=uid=>FAMILY_KEY+":user:"+uid;
+const familyItems=()=>state().items.map(x=>({id:x.id,name:x.name,date:x.date,eventType:x.eventType,relation:x.relation}));
 let historyPersonId = null;
 let familySyncTimer = null;
 
@@ -40,7 +42,7 @@ function renderReminder() {
   box.innerHTML = `<span class="reminder-icon">🔔</span><div><b>${t("inDays").replace("{days}", days).replace("{name}", escapeHtml(upcoming.name))}</b><small>${t("smartReminderText").replace("{budget}", escapeHtml(budget))}</small></div><button type="button" data-reminder-gift="${escapeHtml(upcoming.id)}">${t("getIdeas")}</button>`;
   box.querySelector("button").onclick = () => {
     $$('[data-view]').find(button => button.dataset.view === "gifts")?.click();
-    setTimeout(() => $(`[data-ai-gift="${upcoming.id}"]`)?.click(), 100);
+    setTimeout(()=>$("[data-ai-gift]").find(button=>button.dataset.aiGift===upcoming.id)?.click(),100);
   };
 }
 
@@ -51,11 +53,11 @@ function renderRelationshipMap() {
     return;
   }
   const center = state().profile?.name || t("me");
-  map.innerHTML = `<div class="relation-center">${center.slice(0, 12)}</div>` + items.map((item, index) => {
+  map.innerHTML = `<div class="relation-center">${escapeHtml(center.slice(0,12))}</div>` + items.map((item, index) => {
     const angle = (index / items.length) * Math.PI * 2 - Math.PI / 2;
     const radius = items.length > 6 ? 42 : 36;
     const x = 50 + Math.cos(angle) * radius, y = 50 + Math.sin(angle) * radius;
-    return `<button class="relation-node" style="left:calc(${x}% - 30px);top:calc(${y}% - 30px)" data-map-person="${item.id}">${item.name.slice(0, 14)}</button>`;
+    return `<button class="relation-node" style="left:calc(${x}% - 30px);top:calc(${y}% - 30px)" data-map-person="${escapeHtml(item.id)}">${escapeHtml(item.name.slice(0,14))}</button>`;
   }).join("");
   $$('[data-map-person]').forEach(button => button.onclick = () => window.BirthdayApp.openPerson(state().items.find(item => item.id === button.dataset.mapPerson)));
 }
@@ -185,7 +187,7 @@ $("#shareCard").onclick = async () => {
 
 function renderHistory() {
   const person = window.BirthdayApp.getItem(historyPersonId), list = $("#historyList");
-  list.innerHTML = person?.giftHistory?.length ? person.giftHistory.slice().sort((a,b)=>b.year-a.year).map(entry => `<div class="history-item"><b>${entry.year}</b><span>${entry.gift}</span></div>`).join("") : `<p>${t("historyEmpty")}</p>`;
+  list.innerHTML = person?.giftHistory?.length ? person.giftHistory.slice().sort((a,b)=>b.year-a.year).map(entry => `<div class="history-item"><b>${escapeHtml(entry.year)}</b><span>${escapeHtml(entry.gift)}</span></div>`).join("") : `<p>${t("historyEmpty")}</p>`;
 }
 $("#giftList").addEventListener("click", event => {
   const button = event.target.closest("[data-gift-history]"); if (!button) return;
@@ -262,22 +264,38 @@ $("#importContactsButton").onclick = async () => {
   notify(t("completeBirthdayDate"));
 };
 
-$("#openFamilyGroup").onclick = () => { $("#familyDialog").showModal(); const code = localStorage.getItem(FAMILY_KEY); $("#familyStatus").textContent = code ? t("activeFamily").replace("{code}", code) : t("familyNotConnected"); };
-$("#createFamily").onclick = async () => { const user = requireUser(); if (!user) return; try { const code = await AppCloud.createFamily(user.uid, $("#familyName").value.trim() || t("myFamily"), state().items); localStorage.setItem(FAMILY_KEY, code); $("#familyStatus").textContent = t("familyCreated").replace("{code}", code); } catch { notify(t("cloudError")); } };
-$("#joinFamily").onclick = async () => { const user = requireUser(); if (!user) return; try { const data = await AppCloud.joinFamily(user.uid, $("#familyCode").value); localStorage.setItem(FAMILY_KEY, data.code); window.BirthdayApp.addItems(data.items || []); $("#familyStatus").textContent = t("familyJoined").replace("{name}", data.name).replace("{code}", data.code); } catch { notify(t("familyInvalid")); } };
-window.addEventListener("birthday-data-changed", () => { renderReminder(); renderRelationshipMap(); const code = localStorage.getItem(FAMILY_KEY), user = state().user; if (!code || !user) return; clearTimeout(familySyncTimer); familySyncTimer = setTimeout(() => AppCloud.saveFamilyItems(code, user.uid, state().items).catch(() => {}), 1200); });
+$("#openFamilyGroup").onclick = async () => {
+ const user=requireUser();if(!user)return;$("#familyDialog").showModal();
+ let code=localStorage.getItem(familyKey(user.uid));
+ if(!code){const legacy=localStorage.getItem(FAMILY_KEY);if(legacy){try{const group=await AppCloud.loadFamily(legacy);
+  if(state().user?.uid!==user.uid)return;
+  if(group?.members?.includes(user.uid)){code=legacy;localStorage.setItem(familyKey(user.uid),code);}
+ }catch{}}}
+ $("#familyStatus").textContent=code?t("activeFamily").replace("{code}",code):t("familyNotConnected");
+};
+$("#createFamily").onclick=async()=>{const user=requireUser();if(!user)return;
+ if(!confirm(lang()==="ru"?"Поделиться именами и датами с участниками группы?":"Partajezi numele și datele din listă cu membrii grupului?"))return;
+ try{const code=await AppCloud.createFamily(user.uid,$("#familyName").value.trim()||t("myFamily"),familyItems());if(state().user?.uid!==user.uid)return;localStorage.setItem(familyKey(user.uid),code);$("#familyStatus").textContent=t("familyCreated").replace("{code}",code);}catch{notify(t("cloudError"));}
+};
+$("#joinFamily").onclick=async()=>{const user=requireUser();if(!user)return;try{const data=await AppCloud.joinFamily(user.uid,$("#familyCode").value);if(state().user?.uid!==user.uid)return;localStorage.setItem(familyKey(user.uid),data.code);window.BirthdayApp.addItems(data.items||[]);$("#familyStatus").textContent=t("familyJoined").replace("{name}",data.name).replace("{code}",data.code);}catch{notify(t("familyInvalid"));}};
+$("#syncFamily").onclick=async()=>{const user=requireUser();if(!user)return;const code=localStorage.getItem(familyKey(user.uid));if(!code)return notify(t("familyNotConnected"));
+ if(!confirm(lang()==="ru"?"Обновить общую коллекцию именами и датами из вашего календаря?":"Actualizezi colecția comună cu numele și datele din calendarul tău?"))return;
+ try{await AppCloud.saveFamilyItems(code,user.uid,familyItems());notify(t("saved"));}catch{notify(t("cloudError"));}};
+$("#closeFamilyInvite").onclick=async()=>{const user=requireUser();if(!user)return;const code=localStorage.getItem(familyKey(user.uid));if(!code)return notify(t("familyNotConnected"));
+ try{await AppCloud.closeFamily(code);notify(lang()==="ru"?"Приглашение закрыто":"Invitația a fost închisă");}catch{notify(t("cloudError"));}};
+window.addEventListener("birthday-data-changed",()=>{renderReminder();renderRelationshipMap();clearTimeout(familySyncTimer);});
 
 function wishlistLink(uid) { return `${location.origin}${location.pathname}?wishlist=${uid}`; }
-$("#openWishlist").onclick = async () => { const user = requireUser(); if (!user) return; $("#wishlistDialog").showModal(); const data = await AppCloud.loadWishlist(user.uid).catch(() => null); $("#wishlistItems").value = data?.items?.map(item => item.text).join("\n") || ""; $("#wishlistShare").innerHTML = data ? `<a href="${wishlistLink(user.uid)}">${wishlistLink(user.uid)}</a>` : t("wishlistNotPublished"); };
-$("#wishlistForm").onsubmit = async event => { event.preventDefault(); const user = requireUser(); if (!user) return; const old = await AppCloud.loadWishlist(user.uid).catch(() => null); const oldByText = new Map((old?.items || []).map(item => [item.text, item])); const items = $("#wishlistItems").value.split("\n").map(text => text.trim()).filter(Boolean).map(text => oldByText.get(text) || { id: crypto.randomUUID(), text }); await AppCloud.saveWishlist(user.uid, { name: state().profile?.name || "", items, reservations: old?.reservations || {} }); const link = wishlistLink(user.uid); $("#wishlistShare").innerHTML = `${t("wishlistReady")}<br><a href="${link}">${link}</a>`; await navigator.clipboard.writeText(link).catch(() => {}); };
+$("#openWishlist").onclick = async () => { const user = requireUser(); if (!user) return; $("#wishlistDialog").showModal(); const data = await AppCloud.loadWishlist(user.uid).catch(() => null); if(state().user?.uid!==user.uid)return; $("#wishlistItems").value = data?.items?.map(item => item.text).join("\n") || ""; $("#wishlistShare").innerHTML = data ? `<a href="${wishlistLink(user.uid)}">${wishlistLink(user.uid)}</a>` : t("wishlistNotPublished"); };
+$("#wishlistForm").onsubmit = async event => { event.preventDefault(); const user = requireUser(); if (!user) return; const old = await AppCloud.loadWishlist(user.uid).catch(() => null); if(state().user?.uid!==user.uid)return; const oldByText = new Map((old?.items || []).map(item => [item.text, item])); const items = $("#wishlistItems").value.split("\n").map(text => text.trim()).filter(Boolean).map(text => oldByText.get(text) || { id: crypto.randomUUID(), text }); await AppCloud.saveWishlist(user.uid, { name: state().profile?.name || "", items, reservations: old?.reservations || {} }); const link = wishlistLink(user.uid); $("#wishlistShare").innerHTML = `${t("wishlistReady")}<br><a href="${link}">${link}</a>`; await navigator.clipboard.writeText(link).catch(() => {}); };
 
 async function openSharedWishlist(ownerUid) {
   const data = await AppCloud.loadWishlist(ownerUid).catch(() => null); if (!data) return;
   $("#wishlistDialog").showModal(); $("#wishlistForm").hidden = true;
-  $("#wishlistShare").innerHTML = `<h3>${t("wishlistOf").replace("{name}", data.name || "")}</h3>` + data.items.map(item => { const reserved = Boolean(data.reservations?.[item.id]); return `<div class="history-item"><span>${item.text}</span><button data-reserve-wish="${item.id}" ${reserved?"disabled":""}>${reserved?t("reserved"):t("reserve")}</button></div>`; }).join("");
-  $$('[data-reserve-wish]').forEach(button => button.onclick = async () => { const user = requireUser(); if (!user) return; await AppCloud.reserveWish(ownerUid, button.dataset.reserveWish, user.uid); button.disabled = true; button.textContent = t("reserved"); });
+  $("#wishlistShare").innerHTML = `<h3>${t("wishlistOf").replace("{name}", escapeHtml(data.name || ""))}</h3>` + (Array.isArray(data.items)?data.items:[]).filter(item=>item&&typeof item.text==="string"&&typeof item.id==="string").map(item => { const reserved = Boolean(data.reservations?.[item.id]); return `<div class="history-item"><span>${escapeHtml(item.text)}</span><button data-reserve-wish="${item.id}" ${reserved?"disabled":""}>${reserved?t("reserved"):t("reserve")}</button></div>`; }).join("");
+  $$('[data-reserve-wish]').forEach(button => button.onclick = async () => { const user = requireUser(); if (!user) return; try {await AppCloud.reserveWish(ownerUid,button.dataset.reserveWish,user.uid);button.disabled=true;button.textContent=t("reserved");}catch{notify(t("cloudError"));} });
 }
 
 renderReminder(); renderRelationshipMap(); sendDailyNotification();
 const wishlistOwner = new URLSearchParams(location.search).get("wishlist");
-if (wishlistOwner) setTimeout(() => openSharedWishlist(wishlistOwner), 900);
+if (wishlistOwner && /^[A-Za-z0-9_-]{1,128}$/.test(wishlistOwner)) setTimeout(() => openSharedWishlist(wishlistOwner), 900);
